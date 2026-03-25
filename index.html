@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preppio — Your Personal Cookbook</title>
+  <meta name="description" content="Preppio is your personal cookbook app. Save recipes, cook with timers, and build smart shopping lists." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --cream:      #FAF6F0;
+      --cream-dark: #F2EDE5;
+      --white:      #FFFFFF;
+      --ink:        #1C1A17;
+      --muted:      #8C8580;
+      --border:     #EDE8E0;
+      --accent:     #C0392B;
+      --accent-dark:#A93226;
+      --easy:       #4CAF7D;
+      --medium:     #E8A838;
+      --hard:       #D95E3B;
+      --radius-sm:  8px;
+      --radius-md:  14px;
+      --radius-lg:  20px;
+      --radius-full:999px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 246, 240, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 80px 32px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+      gap: 64px;
+      position: relative;
+    }
+    .hero-content { flex: 1; max-width: 520px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 7vw, 80px);
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -2px;
+      color: var(--ink);
+      margin-bottom: 24px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-desc {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 400px;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: var(--radius-full);
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 6px 20px rgba(192, 57, 43, 0.35);
+    }
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(192, 57, 43, 0.4);
+    }
+    .btn-primary svg { width: 18px; height: 18px; }
+
+    /* Phone mockup */
+    .hero-visual {
+      flex: 0 0 300px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .phone {
+      width: 280px;
+      height: 560px;
+      background: var(--white);
+      border-radius: 40px;
+      box-shadow:
+        0 0 0 8px #E8E2DA,
+        0 40px 80px rgba(28,26,23,0.18);
+      overflow: hidden;
+      position: relative;
+      transform: rotate(2deg);
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: rotate(2deg) translateY(0); }
+      50%       { transform: rotate(2deg) translateY(-10px); }
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      padding: 20px 16px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-notch {
+      width: 80px;
+      height: 24px;
+      background: #1C1A17;
+      border-radius: 0 0 16px 16px;
+      margin: 0 auto 20px;
+    }
+    .phone-eyebrow {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .phone-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .recipe-card {
+      background: var(--white);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .recipe-emoji { font-size: 24px; }
+    .recipe-info { flex: 1; }
+    .recipe-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .recipe-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .recipe-badge {
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .badge-easy   { background: var(--easy); }
+    .badge-medium { background: var(--medium); }
+    .badge-hard   { background: var(--hard); }
+    .phone-fab {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-end;
+      margin-top: auto;
+      box-shadow: 0 4px 12px rgba(192,57,43,0.4);
+    }
+
+    /* ── Features ── */
+    .section {
+      padding: 96px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 56px;
+      max-width: 500px;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      border: 1px solid var(--border);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(28,26,23,0.1);
+    }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-icon { font-size: 32px; margin-bottom: 16px; }
+    .feature-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── Privacy ── */
+    #privacy {
+      background: var(--white);
+    }
+    #privacy .section {
+      padding-top: 80px;
+      padding-bottom: 80px;
+    }
+    .privacy-body {
+      max-width: 680px;
+    }
+    .privacy-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 36px 0 12px;
+    }
+    .privacy-body h3:first-child { margin-top: 0; }
+    .privacy-body p {
+      font-size: 15px;
+      color: #4A4744;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+    .privacy-body ul {
+      list-style: none;
+      margin: 0 0 12px;
+      padding: 0;
+    }
+    .privacy-body ul li {
+      font-size: 15px;
+      color: #4A4744;
+      line-height: 1.7;
+      padding-left: 20px;
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .privacy-body ul li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .privacy-updated {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 36px;
+      font-weight: 500;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--ink);
+      color: #fff;
+      padding: 40px 32px;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-sub {
+      font-size: 13px;
+      color: #8C8580;
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      list-style: none;
+      margin-bottom: 28px;
+    }
+    .footer-links a {
+      font-size: 13px;
+      color: #8C8580;
+      font-weight: 500;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: #fff; }
+    .footer-copy {
+      font-size: 12px;
+      color: #5A5550;
+    }
+
+    /* ── Animations ── */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: none; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero {
+        flex-direction: column;
+        padding: 60px 20px 40px;
+        min-height: auto;
+        gap: 40px;
+      }
+      .hero-visual { order: -1; }
+      .phone { width: 240px; height: 480px; }
+      .section { padding: 64px 20px; }
+      footer { padding: 32px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Prep<span>p</span>io</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#privacy">Privacy Policy</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div style="max-width:1100px; margin: 0 auto;">
+    <section class="hero">
+      <div class="hero-content fade-in">
+        <span class="eyebrow">Your Personal Cookbook</span>
+        <h1 class="hero-title">
+          Cook with<br><em>confidence.</em>
+        </h1>
+        <p class="hero-desc">
+          Preppio keeps all your favourite recipes in one place — with built-in
+          timers, smart shopping lists, and easy sharing with family.
+        </p>
+        <a
+          href="https://play.google.com/store/apps/details?id=com.victorolsson123.preppio"
+          class="btn-primary"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.83 1.01-1.3 1.7-.8l14 8.5c.64.39.64 1.31 0 1.7l-14 8.5c-.69.49-1.7.03-1.7-.9z"/></svg>
+          Get it on Google Play
+        </a>
+      </div>
+
+      <div class="hero-visual fade-in">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-notch"></div>
+            <div class="phone-eyebrow">WHAT ARE WE COOKING?</div>
+            <div class="phone-title">Your Recipes</div>
+            <div class="recipe-card">
+              <span class="recipe-emoji">🍝</span>
+              <div class="recipe-info">
+                <div class="recipe-name">Spaghetti Carbonara</div>
+                <div class="recipe-meta">4 servings · 25 min</div>
+              </div>
+              <span class="recipe-badge badge-medium">Medium</span>
+            </div>
+            <div class="recipe-card">
+              <span class="recipe-emoji">🥗</span>
+              <div class="recipe-info">
+                <div class="recipe-name">Caesar Salad</div>
+                <div class="recipe-meta">2 servings · 15 min</div>
+              </div>
+              <span class="recipe-badge badge-easy">Easy</span>
+            </div>
+            <div class="recipe-card">
+              <span class="recipe-emoji">🍛</span>
+              <div class="recipe-info">
+                <div class="recipe-name">Butter Chicken</div>
+                <div class="recipe-meta">4 servings · 45 min</div>
+              </div>
+              <span class="recipe-badge badge-hard">Hard</span>
+            </div>
+            <div class="phone-fab">+</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section fade-in">
+      <div class="section-label">What Preppio does</div>
+      <h2 class="section-title">Everything you need in the kitchen.</h2>
+      <div class="features-grid">
+        <div class="feature-card fade-in">
+          <div class="feature-icon">📖</div>
+          <div class="feature-title">Save Recipes</div>
+          <p class="feature-desc">Create your own recipes or import directly from popular recipe sites using just a link. Everything stays in one place.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">⏱️</div>
+          <div class="feature-title">Cook with Timers</div>
+          <p class="feature-desc">Check off ingredients and steps as you go. Tap any step to start its built-in countdown timer.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🛒</div>
+          <div class="feature-title">Smart Shopping List</div>
+          <p class="feature-desc">Ingredients from all your recipes are collected and totalled automatically, sorted by supermarket section.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🌐</div>
+          <div class="feature-title">Multilingual</div>
+          <p class="feature-desc">Fully available in Swedish, English and Danish — automatically matches your device language.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">↑</div>
+          <div class="feature-title">Share with Family</div>
+          <p class="feature-desc">Send your entire recipe list to someone else in seconds. They import it with a single tap.</p>
+        </div>
+        <div class="feature-card fade-in">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title">Private by Design</div>
+          <p class="feature-desc">All your recipes are stored on your device only. No account needed, no data sent to the cloud.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PRIVACY POLICY -->
+  <section id="privacy">
+    <div class="section fade-in">
+      <div class="section-label">Legal</div>
+      <h2 class="section-title">Privacy Policy</h2>
+      <div class="privacy-body">
+        <p class="privacy-updated">Last updated: June 2025</p>
+
+        <h3>Introduction</h3>
+        <p>
+          This Privacy Policy describes how Preppio ("the App", "we", "us") handles information
+          when you use the Preppio mobile application. We are committed to protecting your privacy
+          and being transparent about how the App works.
+        </p>
+
+        <h3>Information We Collect</h3>
+        <p>
+          Preppio is designed with privacy in mind. The App does not collect, transmit, or store
+          any personal data on external servers.
+        </p>
+        <p>All data you enter into the App — including:</p>
+        <ul>
+          <li>Recipe names, ingredients, and cooking steps</li>
+          <li>Shopping list items</li>
+          <li>App settings and language preferences</li>
+          <li>Your device name (used only to personalise the home screen heading)</li>
+        </ul>
+        <p>
+          — is stored exclusively on your own device using your phone's local storage
+          (AsyncStorage). This data never leaves your device and is never sent to any server.
+        </p>
+
+        <h3>Internet Access</h3>
+        <p>
+          The App requests internet access solely to allow you to optionally import recipes from
+          external recipe websites by pasting a URL. No personal data is transmitted during this
+          process — only the public content of the URL you provide is fetched.
+        </p>
+        <p>
+          If you choose to share your recipe list with another person, a compressed text code is
+          generated on your device and sent via your phone's standard sharing system (e.g. SMS,
+          WhatsApp). Preppio itself does not transmit this data.
+        </p>
+
+        <h3>Third-Party Services</h3>
+        <p>
+          Preppio does not use any analytics, advertising, tracking, or crash-reporting services.
+          No third-party SDKs that collect personal data are included in the App.
+        </p>
+
+        <h3>Children's Privacy</h3>
+        <p>
+          Preppio does not knowingly collect any information from children under 13 years of age.
+          The App does not collect any personal data from any user, regardless of age.
+        </p>
+
+        <h3>Data Retention and Deletion</h3>
+        <p>
+          Since all data is stored locally on your device, you can delete all App data at any time
+          by uninstalling the App, or by clearing the App's data in your device settings
+          (Settings → Apps → Preppio → Clear Data).
+        </p>
+
+        <h3>Changes to This Policy</h3>
+        <p>
+          We may update this Privacy Policy from time to time. Any changes will be reflected on
+          this page with an updated date. Continued use of the App after changes are posted
+          constitutes your acceptance of the updated policy.
+        </p>
+
+        <h3>Contact Us</h3>
+        <p>
+          If you have any questions about this Privacy Policy, please open an issue in the
+          <a href="https://github.com/victorolsson123/preppio" style="color: var(--accent); font-weight:600;">
+            Preppio GitHub repository
+          </a>
+          or contact us at the email address associated with the Play Store listing.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Prep<span>p</span>io</div>
+    <p class="footer-sub">Your personal cookbook app</p>
+    <ul class="footer-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#privacy">Privacy Policy</a></li>
+      <li><a href="https://play.google.com/store/apps/details?id=com.victorolsson123.preppio" target="_blank" rel="noopener">Google Play</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Preppio. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Fade-in on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
